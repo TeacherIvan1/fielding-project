@@ -6,6 +6,12 @@
   --fielding-gold: #d6a427;
   --fielding-light-green: #9ac29d;
   --fielding-bg: #FAFAF0;
+  --fielding-gray: #C8CDD2;
+}
+
+::selection {
+  background-color: #9ac29d;
+  color: #1b4e23;
 }
 
 body {
@@ -14,8 +20,21 @@ body {
   color: #1e293b;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3, h4, h5, h6, .font-heading {
   font-family: var(--font-montserrat), system-ui, -apple-system, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth editorial horizontal scrollbars for bubble & chip rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @media print {

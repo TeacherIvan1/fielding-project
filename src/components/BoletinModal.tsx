@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import { Printer, X, Award, CheckCircle2, AlertTriangle } from "lucide-react";
 import { getClasificacionCurricular, getGradeColorClass } from "@/lib/siged";
+import FieldingLogo from "@/components/FieldingLogo";
 
 export interface StudentGradeDetail {
   ser?: string | number;
@@ -163,16 +164,7 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
           {/* Encabezado Institucional */}
           <div className="flex items-center justify-between border-b-2 border-[#266b31] pb-4">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 flex-shrink-0 bg-white border border-slate-200 rounded-lg p-1 flex items-center justify-center">
-                <img
-                  src="https://i.imgur.com/wjibHTr.png"
-                  alt="Colegio Fielding Bolivia"
-                  className="w-full h-full object-contain"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = "none";
-                  }}
-                />
-              </div>
+              <FieldingLogo variant="emblem" size="lg" framed frameShape="rounded" className="flex-shrink-0" />
               <div>
                 <h1 className="text-xl md:text-2xl font-black tracking-wide text-[#266b31] uppercase">
                   UNIDAD EDUCATIVA FIELDING BOLIVIA

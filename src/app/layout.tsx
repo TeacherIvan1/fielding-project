@@ -16,13 +16,15 @@ const openSans = Open_Sans({
   display: "swap",
 });
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export const metadata: Metadata = {
   title: "Fielding App • Colegio Fielding Bolivia",
   description: "Plataforma Académica y de Seguimiento Escolar en Tiempo Real",
-  manifest: "/manifest.json",
+  manifest: `${basePath}/manifest.json`,
   icons: {
-    icon: "https://i.imgur.com/wjibHTr.png",
-    apple: "https://i.imgur.com/wjibHTr.png",
+    icon: `${basePath}/images/fielding-icon.svg`,
+    apple: `${basePath}/images/fielding-icon.svg`,
   },
 };
 
@@ -41,7 +43,7 @@ export default function RootLayout({
   return (
     <html lang="es" className={`${montserrat.variable} ${openSans.variable}`}>
       <head>
-        <link rel="manifest" href="/manifest.json" />
+        <link rel="manifest" href={`${basePath}/manifest.json`} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Fielding App" />

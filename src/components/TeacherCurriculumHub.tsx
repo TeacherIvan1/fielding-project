@@ -10,6 +10,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useDemoStore } from "@/lib/demoStore";
+import FieldingLogo from "@/components/FieldingLogo";
 
 export default function TeacherCurriculumHub() {
   const { pdcTemplate, planTemplate, updatePdcTemplate, updatePlanTemplate } = useDemoStore();
@@ -114,15 +115,15 @@ export default function TeacherCurriculumHub() {
   return (
     <div className="space-y-6">
       {/* PANEL SUPERIOR DE CONTROLES (Oculto en Impresión) */}
-      <div className="no-print bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+      <div className="no-print bg-white rounded-3xl p-5 sm:p-6 border border-[#C8CDD2]/70 shadow-sm space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 bg-[#FAFAF0] p-1.5 rounded-full border border-[#C8CDD2]/60">
             <button
               onClick={() => setActiveMode("pdc")}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                 activeMode === "pdc"
-                  ? "bg-[#266b31] text-white shadow-md"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-[#266b31] text-white shadow-sm"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-white"
               }`}
             >
               <FileText className="w-4 h-4" />
@@ -130,10 +131,10 @@ export default function TeacherCurriculumHub() {
             </button>
             <button
               onClick={() => setActiveMode("planes")}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                 activeMode === "planes"
-                  ? "bg-[#266b31] text-white shadow-md"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-[#266b31] text-white shadow-sm"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-white"
               }`}
             >
               <BookOpen className="w-4 h-4" />
@@ -141,11 +142,11 @@ export default function TeacherCurriculumHub() {
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={handleGenerateAI}
               disabled={isGenerating}
-              className="flex items-center gap-2 bg-gradient-to-r from-[#d6a427] to-[#b88c22] hover:opacity-95 text-[#1b4e23] font-black px-4 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-2 bg-[#d6a427] hover:bg-[#c19220] text-[#1b4e23] font-black px-4 py-2.5 rounded-full text-xs sm:text-sm shadow-sm transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               {isGenerating ? (
                 <>
@@ -155,17 +156,17 @@ export default function TeacherCurriculumHub() {
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  <span>✨ Generar con IA (Demo)</span>
+                  <span>Generar con IA (Demo)</span>
                 </>
               )}
             </button>
 
             <button
               onClick={handlePrint}
-              className="flex items-center gap-2 bg-[#266b31] hover:bg-[#1b4e23] text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-md transition-all active:scale-95 cursor-pointer"
+              className="flex items-center gap-2 bg-[#266b31] hover:bg-[#1b4e23] text-white font-bold px-4 py-2.5 rounded-full text-xs sm:text-sm shadow-sm transition-all active:scale-95 cursor-pointer"
             >
               <Printer className="w-4 h-4" />
-              <span>🖨️ Imprimir Formato Carta</span>
+              <span>Imprimir Formato Carta</span>
             </button>
           </div>
         </div>
@@ -276,16 +277,7 @@ export default function TeacherCurriculumHub() {
         {/* MEMBRETE INSTITUCIONAL OFICIAL */}
         <div className="flex items-center justify-between border-b-2 border-[#266b31] pb-4">
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 bg-white border border-slate-200 rounded-lg p-1 flex items-center justify-center">
-              <img
-                src="https://i.imgur.com/wjibHTr.png"
-                alt="Colegio Fielding Bolivia"
-                className="w-full h-full object-contain"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = "none";
-                }}
-              />
-            </div>
+            <FieldingLogo variant="emblem" size="lg" framed frameShape="rounded" className="flex-shrink-0" />
             <div>
               <h1 className="text-xl font-black text-[#266b31] tracking-wide uppercase">
                 UNIDAD EDUCATIVA FIELDING BOLIVIA
