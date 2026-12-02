@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   FileText,
   BookOpen,
@@ -8,15 +8,388 @@ import {
   Sparkles,
   CheckCircle2,
   Loader2,
+  PlusCircle,
+  Trash2,
+  RotateCcw,
+  Table2,
+  ArrowRight,
+  Database,
+  Check,
+  Clock,
 } from "lucide-react";
-import { useDemoStore } from "@/lib/demoStore";
+import { useDemoStore, SequencingRow } from "@/lib/demoStore";
 import FieldingLogo from "@/components/FieldingLogo";
 
-export default function TeacherCurriculumHub() {
-  const { pdcTemplate, planTemplate, updatePdcTemplate, updatePlanTemplate } = useDemoStore();
-  const [activeMode, setActiveMode] = useState<"pdc" | "planes">("pdc");
+const SUBJECT_OPTIONS = [
+  "Historia de Bolivia",
+  "Historia Universal",
+  "Inglés (Nivel B1-A)",
+  "Ciencias Sociales",
+  "Lenguaje y Comunicación",
+  "Matemática",
+];
 
-  // Filtros sincronizados con la plantilla activa en localStorage
+const GRADE_OPTIONS = [
+  "1ro de Secundaria",
+  "2do de Secundaria",
+  "3ro de Secundaria",
+  "4to de Secundaria",
+  "4to de Primaria",
+];
+
+const MONTH_OPTIONS = [
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Septiembre",
+  "Octubre",
+  "Noviembre",
+];
+
+function normalizeCourseTag(grado: string): string {
+  const g = grado.toLowerCase();
+  if (g.includes("1ro") && g.includes("sec")) return "1RO-SEC";
+  if (g.includes("2do") && g.includes("sec")) return "2DO-SEC";
+  if (g.includes("3ro") && g.includes("sec")) return "3RO-SEC";
+  if (g.includes("4to") && g.includes("sec")) return "4TO-SEC";
+  if (g.includes("4to") && g.includes("prim")) return "4TO-PRIM";
+  return "1RO-SEC";
+}
+
+function normalizeSubjectKey(materia: string): string {
+  const m = materia
+    .toUpperCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (m.includes("INGLES") || m.includes("EXTRAN")) return "INGLÉS B1-A";
+  if (m.includes("BOLIVIA")) return "HISTORIA DE BOLIVIA";
+  if (m.includes("UNIVERSAL")) return "HISTORIA UNIVERSAL";
+  if (m.includes("MATEMATICA")) return "MATEMATICA";
+  return m;
+}
+
+function monthToTrimester(mes: string): "1T" | "2T" | "3T" {
+  if (["Febrero", "Marzo", "Abril"].includes(mes)) return "1T";
+  if (["Mayo", "Junio", "Julio", "Agosto"].includes(mes)) return "2T";
+  return "3T";
+}
+
+interface SequencingMatrixProps {
+  onGenerateFromRow?: (row: SequencingRow) => void;
+}
+
+export function SequencingMatrix({ onGenerateFromRow }: SequencingMatrixProps) {
+  const {
+    sequencingRows,
+    addSequencingRow,
+    updateSequencingRow,
+    deleteSequencingRow,
+    loadDefaultSequencingTemplate,
+  } = useDemoStore();
+
+  const [subjectFilter, setSubjectFilter] = useState<string>("ALL");
+  const [gradeFilter, setGradeFilter] = useState<string>("ALL");
+  const [trimesterFilter, setTrimesterFilter] = useState<string>("ALL");
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const filteredRows = useMemo(() => {
+    return sequencingRows.filter((r) => {
+      if (subjectFilter !== "ALL" && r.asignatura !== subjectFilter) return false;
+      if (gradeFilter !== "ALL" && r.grado !== gradeFilter) return false;
+      if (trimesterFilter !== "ALL" && r.trimestre !== trimesterFilter) return false;
+      return true;
+    });
+  }, [sequencingRows, subjectFilter, gradeFilter, trimesterFilter]);
+
+  const handleAddRow = () => {
+    addSequencingRow({
+      teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+      asignatura: subjectFilter === "ALL" ? "Historia de Bolivia" : subjectFilter,
+      grado: gradeFilter === "ALL" ? "1ro de Secundaria" : gradeFilter,
+      trimestre: trimesterFilter === "ALL" ? "3T" : (trimesterFilter as "1T" | "2T" | "3T"),
+      mes: "Septiembre",
+      unidadTematica: "Nueva Unidad Temática",
+      contenidosDetallados: "1. Tema introductorio.\n2. Desarrollo práctico y evaluación.",
+      horasEstimadas: 8,
+      estado: "PLANIFICADO",
+    });
+    setFeedback("Fila añadida y guardada automáticamente en el Cuadro de Secuencialización.");
+    setTimeout(() => setFeedback(null), 3000);
+  };
+
+  const handleResetTemplate = () => {
+    loadDefaultSequencingTemplate();
+    setFeedback("Plantilla base institucional cargada y persistida.");
+    setTimeout(() => setFeedback(null), 3000);
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#C8CDD2]/70 shadow-2xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="font-heading text-base sm:text-lg font-extrabold text-[#1b4e23] flex items-center gap-2">
+              <Table2 className="w-5 h-5 text-[#266b31]" />
+              <span>Cuadro de Secuencialización de Contenidos (Plan Anual)</span>
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Edita en línea los contenidos anuales por trimestre y mes; luego utilízalos como fuente directa para generar PDCs y Planes de Clase.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleResetTemplate}
+              className="flex items-center gap-1.5 bg-[#FAFAF0] hover:bg-slate-100 text-slate-700 border border-[#C8CDD2] font-bold px-3.5 py-2 rounded-full text-xs transition-all cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Cargar Plantilla Base</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleAddRow}
+              className="flex items-center gap-1.5 bg-[#266b31] hover:bg-[#1b4e23] text-white font-bold px-4 py-2 rounded-full text-xs shadow-xs transition-all cursor-pointer"
+            >
+              <PlusCircle className="w-4 h-4 text-[#d6a427]" />
+              <span>+ Añadir Fila</span>
+            </button>
+          </div>
+        </div>
+
+        {feedback && (
+          <div className="p-3 bg-[#dcfce7] border border-[#9ac29d] rounded-2xl text-xs text-[#15803d] font-bold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4" />
+            <span>{feedback}</span>
+          </div>
+        )}
+
+        {/* Filtros de Cuadro */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs pt-2 border-t border-slate-100">
+          <select
+            value={subjectFilter}
+            onChange={(e) => setSubjectFilter(e.target.value)}
+            className="bg-[#FAFAF0] border border-[#C8CDD2] rounded-full px-3.5 py-2 font-bold text-slate-700"
+          >
+            <option value="ALL">Todas las Asignaturas</option>
+            {SUBJECT_OPTIONS.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={gradeFilter}
+            onChange={(e) => setGradeFilter(e.target.value)}
+            className="bg-[#FAFAF0] border border-[#C8CDD2] rounded-full px-3.5 py-2 font-bold text-slate-700"
+          >
+            <option value="ALL">Todos los Grados</option>
+            {GRADE_OPTIONS.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={trimesterFilter}
+            onChange={(e) => setTrimesterFilter(e.target.value)}
+            className="bg-[#FAFAF0] border border-[#C8CDD2] rounded-full px-3.5 py-2 font-bold text-slate-700"
+          >
+            <option value="ALL">Todos los Trimestres</option>
+            <option value="1T">1er Trimestre (1T)</option>
+            <option value="2T">2do Trimestre (2T)</option>
+            <option value="3T">3er Trimestre (3T)</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Tabla Editable en Línea */}
+      <div className="bg-white rounded-3xl border border-[#C8CDD2]/70 shadow-2xs overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[1060px] text-xs text-left border-collapse">
+            <thead>
+              <tr className="bg-[#1b4e23] text-white font-bold uppercase text-[10px] tracking-wider">
+                <th className="p-3 w-[13%]">Asignatura</th>
+                <th className="p-3 w-[12%]">Grado / Nivel</th>
+                <th className="p-3 w-[7%]">Trim.</th>
+                <th className="p-3 w-[9%]">Mes</th>
+                <th className="p-3 w-[17%]">Unidad Temática / Eje</th>
+                <th className="p-3 w-[23%]">Contenidos Detallados</th>
+                <th className="p-3 w-[7%] text-center">Horas</th>
+                <th className="p-3 w-[12%]">Estado / Acción</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filteredRows.map((row) => (
+                <tr key={row.id} className="hover:bg-[#FAFAF0]/60 align-top">
+                  <td className="p-2.5">
+                    <select
+                      value={row.asignatura}
+                      onChange={(e) => updateSequencingRow(row.id, { asignatura: e.target.value })}
+                      className="w-full bg-[#FAFAF0] border border-[#C8CDD2] rounded-xl p-1.5 text-[11px] font-bold text-slate-800"
+                    >
+                      {SUBJECT_OPTIONS.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="p-2.5">
+                    <select
+                      value={row.grado}
+                      onChange={(e) => updateSequencingRow(row.id, { grado: e.target.value })}
+                      className="w-full bg-[#FAFAF0] border border-[#C8CDD2] rounded-xl p-1.5 text-[11px] font-semibold text-slate-700"
+                    >
+                      {GRADE_OPTIONS.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="p-2.5">
+                    <select
+                      value={row.trimestre}
+                      onChange={(e) =>
+                        updateSequencingRow(row.id, {
+                          trimestre: e.target.value as "1T" | "2T" | "3T",
+                        })
+                      }
+                      className="w-full bg-[#FAFAF0] border border-[#C8CDD2] rounded-xl p-1.5 text-[11px] font-black text-[#266b31]"
+                    >
+                      <option value="1T">1T</option>
+                      <option value="2T">2T</option>
+                      <option value="3T">3T</option>
+                    </select>
+                  </td>
+                  <td className="p-2.5">
+                    <select
+                      value={row.mes}
+                      onChange={(e) => updateSequencingRow(row.id, { mes: e.target.value })}
+                      className="w-full bg-[#FAFAF0] border border-[#C8CDD2] rounded-xl p-1.5 text-[11px] font-semibold text-slate-700"
+                    >
+                      {MONTH_OPTIONS.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="p-2.5">
+                    <textarea
+                      rows={3}
+                      value={row.unidadTematica}
+                      onChange={(e) =>
+                        updateSequencingRow(row.id, { unidadTematica: e.target.value })
+                      }
+                      className="w-full bg-[#FAFAF0] border border-[#C8CDD2]/80 rounded-xl p-2 text-[11px] font-bold text-slate-800 resize-y focus:outline-none focus:ring-1 focus:ring-[#266b31]"
+                    />
+                  </td>
+                  <td className="p-2.5">
+                    <textarea
+                      rows={3}
+                      value={row.contenidosDetallados}
+                      onChange={(e) =>
+                        updateSequencingRow(row.id, { contenidosDetallados: e.target.value })
+                      }
+                      className="w-full bg-[#FAFAF0] border border-[#C8CDD2]/80 rounded-xl p-2 text-[11px] text-slate-700 resize-y focus:outline-none focus:ring-1 focus:ring-[#266b31]"
+                    />
+                  </td>
+                  <td className="p-2.5 text-center">
+                    <input
+                      type="number"
+                      min={1}
+                      max={80}
+                      value={row.horasEstimadas}
+                      onChange={(e) =>
+                        updateSequencingRow(row.id, {
+                          horasEstimadas: Number(e.target.value) || 0,
+                        })
+                      }
+                      className="w-16 text-center bg-[#FAFAF0] border border-[#C8CDD2] rounded-xl p-1.5 text-[11px] font-black tabular-nums text-slate-800"
+                    />
+                  </td>
+                  <td className="p-2.5 space-y-2">
+                    <select
+                      value={row.estado}
+                      onChange={(e) =>
+                        updateSequencingRow(row.id, {
+                          estado: e.target.value as "PLANIFICADO" | "EN PROGRESO" | "COMPLETADO",
+                        })
+                      }
+                      className={`w-full rounded-full px-2.5 py-1 text-[10px] font-black border ${
+                        row.estado === "COMPLETADO"
+                          ? "bg-[#dcfce7] text-[#15803d] border-[#9ac29d]"
+                          : row.estado === "EN PROGRESO"
+                          ? "bg-[#fef3c7] text-[#b45309] border-amber-300"
+                          : "bg-slate-100 text-slate-700 border-[#C8CDD2]"
+                      }`}
+                    >
+                      <option value="PLANIFICADO">PLANIFICADO</option>
+                      <option value="EN PROGRESO">EN PROGRESO</option>
+                      <option value="COMPLETADO">COMPLETADO</option>
+                    </select>
+
+                    <div className="flex items-center justify-between gap-1">
+                      {onGenerateFromRow && (
+                        <button
+                          type="button"
+                          onClick={() => onGenerateFromRow(row)}
+                          className="inline-flex items-center gap-1 text-[10px] font-black text-[#266b31] hover:underline cursor-pointer"
+                          title="Enviar al Generador PDC / Plan"
+                        >
+                          <span>Generar</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => deleteSequencingRow(row.id)}
+                        className="p-1 text-slate-400 hover:text-red-600 rounded-lg transition-colors cursor-pointer ml-auto"
+                        title="Eliminar fila"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {filteredRows.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="p-8 text-center text-xs text-slate-500">
+                    No hay unidades registradas con estos filtros. Usa &ldquo;+ Añadir Fila&rdquo; o cambia los filtros.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function TeacherCurriculumHub() {
+  const {
+    pdcTemplate,
+    planTemplate,
+    sequencingRows,
+    plannedClasses,
+    updatePdcTemplate,
+    updatePlanTemplate,
+    toggleClassCompleted,
+  } = useDemoStore();
+
+  const [activeMode, setActiveMode] = useState<"pdc" | "planes">("pdc");
+  const [dataSource, setDataSource] = useState<"cuadro" | "manual">("cuadro");
+
   const activeDoc = activeMode === "pdc" ? pdcTemplate : planTemplate;
   const materia = activeDoc.materia;
   const grado = activeDoc.grado;
@@ -28,29 +401,129 @@ export default function TeacherCurriculumHub() {
     updatePlanTemplate({ [field]: value });
   };
 
-  // Estado de Generación IA (Demo progresivo de 1.2s)
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationStep, setGenerationStep] = useState("");
-  const [aiGenerated, setAiGenerated] = useState(false);
+  const [aiGenerated, setAiGenerated] = useState<string | null>(null);
 
-  const handleGenerateAI = () => {
+  // Filas coincidentes en el Cuadro de Secuencialización
+  const targetTrimestre = monthToTrimester(mes);
+  const matchingSequencingRows = useMemo(() => {
+    const exactMonth = sequencingRows.filter(
+      (r) =>
+        r.asignatura.toLowerCase() === materia.toLowerCase() &&
+        r.grado.toLowerCase() === grado.toLowerCase() &&
+        r.mes.toLowerCase() === mes.toLowerCase()
+    );
+    if (exactMonth.length > 0) return exactMonth;
+    const sameTrim = sequencingRows.filter(
+      (r) =>
+        r.asignatura.toLowerCase() === materia.toLowerCase() &&
+        r.grado.toLowerCase() === grado.toLowerCase() &&
+        r.trimestre === targetTrimestre
+    );
+    if (sameTrim.length > 0) return sameTrim;
+    return sequencingRows.filter((r) => r.asignatura.toLowerCase() === materia.toLowerCase());
+  }, [sequencingRows, materia, grado, mes, targetTrimestre]);
+
+  // Clases planificadas de la asignatura/curso actual para barra de progreso
+  const targetCourseTag = normalizeCourseTag(grado);
+  const targetSubjectKey = normalizeSubjectKey(materia);
+  const matchingClasses = useMemo(() => {
+    return plannedClasses.filter(
+      (c) =>
+        c.course === targetCourseTag &&
+        normalizeSubjectKey(c.subject) === targetSubjectKey
+    );
+  }, [plannedClasses, targetCourseTag, targetSubjectKey]);
+
+  const completedCount = matchingClasses.filter((c) => c.completed).length;
+  const totalClassCount = matchingClasses.length;
+  const progressPct = totalClassCount > 0 ? Math.round((completedCount / totalClassCount) * 100) : 0;
+
+  const handleGenerateDocument = () => {
     setIsGenerating(true);
-    setAiGenerated(false);
-    setGenerationStep("1/3 Analizando lineamientos curriculares del SEP Bolivia...");
+    setAiGenerated(null);
 
+    if (dataSource === "cuadro") {
+      setGenerationStep(
+        "1/2 Consultando Cuadro de Secuencialización de Contenidos para " +
+          materia +
+          " (" +
+          grado +
+          ")..."
+      );
+      setTimeout(() => {
+        setGenerationStep(
+          "2/2 Poblando contenidos, objetivo holístico, secuencia didáctica y producto..."
+        );
+      }, 450);
+
+      setTimeout(() => {
+        setIsGenerating(false);
+        const sourceRow = matchingSequencingRows[0];
+        if (!sourceRow) {
+          setAiGenerated(
+            `No se halló una fila en el Cuadro de Secuencialización para ${materia}. Añade una en la pestaña "Cuadro de Secuencialización" o usa "Plantilla Manual / IA Demo".`
+          );
+          return;
+        }
+
+        const extractedTema = sourceRow.unidadTematica;
+        const extractedContents = sourceRow.contenidosDetallados;
+
+        setFilter("tema", extractedTema);
+
+        if (activeMode === "pdc") {
+          updatePdcTemplate({
+            materia: sourceRow.asignatura,
+            grado: sourceRow.grado,
+            mes: sourceRow.mes,
+            tema: extractedTema,
+            nroPdc: `0${sourceRow.trimestre.replace("T", "")}/2026`,
+            contenidos: extractedContents,
+            objetivoHolistico: `Fortalecemos la responsabilidad crítica y el respeto comunitario (SER), comprendiendo los contenidos de "${extractedTema}" (${sourceRow.trimestre} - ${sourceRow.mes}) en ${sourceRow.asignatura} (SABER), mediante actividades guiadas durante ${sourceRow.horasEstimadas} horas pedagógicas y análisis práctico (HACER), para aplicar estos aprendizajes en la vida escolar cotidiana (DECIDIR).`,
+            practica: `• Activación de saberes previos en aula en torno a: ${extractedTema}.\n• Lectura exploratoria y preguntas problematizadoras sobre los ejes secuenciados.`,
+            teoria: `• Desarrollo conceptual y sistematización de:\n${extractedContents}`,
+            valoracion: `• Reflexión grupal sobre la relevancia ética y formativa de ${extractedTema} en nuestra comunidad educativa.`,
+            produccion: `• Presentación de carpeta/dossier práctico y evidencia evaluable correspondiente a ${extractedTema} (${sourceRow.horasEstimadas} sesiones).`,
+            producto: `Producto integral de unidad: Síntesis aplicada y dossier evaluativo de "${extractedTema}".`,
+            perfilesSalida: `Integra y explica los contenidos planificados en ${extractedTema} (${sourceRow.trimestre}) con autonomía y pensamiento crítico.`,
+          });
+        } else {
+          updatePlanTemplate({
+            materia: sourceRow.asignatura,
+            grado: sourceRow.grado,
+            mes: sourceRow.mes,
+            tema: extractedTema,
+            objetivo: `Desarrollar las competencias propuestas en el Cuadro de Secuencialización (${sourceRow.trimestre} • ${sourceRow.mes}) sobre "${extractedTema}".`,
+            competencia: `Domina y aplica los contenidos clave de ${extractedTema} en ${sourceRow.asignatura}.`,
+            faseInicio: `Activación diagnóstica vinculada a ${extractedTema} y socialización del propósito de clase (10 min).`,
+            faseAdquisicion: `Abordaje guiado de los contenidos del Cuadro:\n${extractedContents} (25 min).`,
+            faseAplicacion: `Taller práctico en equipos aplicando los contenidos desarrollados de ${extractedTema} (35 min).`,
+            faseEvaluacion: `Verificación formativa (Ser 10 / Saber 45 / Hacer 40) y registro de avance en plataforma (10 min).`,
+          });
+        }
+
+        setAiGenerated(
+          `Documento poblado directamente desde el Cuadro de Secuencialización (${sourceRow.unidadTematica} • ${sourceRow.trimestre} / ${sourceRow.mes}). Todos los campos siguen siendo editables.`
+        );
+      }, 900);
+      return;
+    }
+
+    // Modo Manual / IA Demo
+    setGenerationStep("1/3 Analizando lineamientos curriculares del SEP Bolivia...");
     setTimeout(() => {
       setGenerationStep("2/3 Articulando objetivo holístico con dimensiones SER, SABER, HACER, DECIDIR...");
     }, 400);
-
     setTimeout(() => {
       setGenerationStep("3/3 Estructurando orientaciones metodológicas, recursos y criterios...");
     }, 800);
 
     setTimeout(() => {
       setIsGenerating(false);
-      setAiGenerated(true);
-
-      const isEnglish = materia.toLowerCase().includes("inglés") || materia.toLowerCase().includes("ingles");
+      const isEnglish =
+        materia.toLowerCase().includes("inglés") || materia.toLowerCase().includes("ingles");
 
       if (activeMode === "pdc") {
         updatePdcTemplate({
@@ -99,6 +572,9 @@ export default function TeacherCurriculumHub() {
           recursos: "Pizarra interactiva, fichas de trabajo impreso, plataforma Fielding App, cuadernos y marcadores.",
         });
       }
+      setAiGenerated(
+        "¡Documento pedagógico generado con IA y guardado automáticamente! Todos los campos son editables antes de imprimir."
+      );
     }, 1200);
   };
 
@@ -144,19 +620,24 @@ export default function TeacherCurriculumHub() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <button
-              onClick={handleGenerateAI}
+              onClick={handleGenerateDocument}
               disabled={isGenerating}
               className="flex items-center gap-2 bg-[#d6a427] hover:bg-[#c19220] text-[#1b4e23] font-black px-4 py-2.5 rounded-full text-xs sm:text-sm shadow-sm transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               {isGenerating ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Generando con IA...</span>
+                  <span>Procesando...</span>
+                </>
+              ) : dataSource === "cuadro" ? (
+                <>
+                  <Database className="w-4 h-4" />
+                  <span>Generar desde Cuadro de Secuencialización</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  <span>Generar con IA (Demo)</span>
+                  <span>Generar con IA (Plantilla)</span>
                 </>
               )}
             </button>
@@ -171,7 +652,42 @@ export default function TeacherCurriculumHub() {
           </div>
         </div>
 
-        {/* Feedback visual durante la generación IA */}
+        {/* Selector Explícito de Fuente de Datos */}
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FAFAF0] p-3.5 rounded-2xl border border-[#C8CDD2]/70 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-extrabold text-[#1b4e23] uppercase text-[11px]">
+              Fuente de Datos:
+            </span>
+            <button
+              type="button"
+              onClick={() => setDataSource("cuadro")}
+              className={`px-3.5 py-1.5 rounded-full font-bold transition-all cursor-pointer border ${
+                dataSource === "cuadro"
+                  ? "bg-[#266b31] text-white border-[#266b31]"
+                  : "bg-white text-slate-600 border-[#C8CDD2]"
+              }`}
+            >
+              Generar desde Cuadro de Secuencialización
+            </button>
+            <button
+              type="button"
+              onClick={() => setDataSource("manual")}
+              className={`px-3.5 py-1.5 rounded-full font-bold transition-all cursor-pointer border ${
+                dataSource === "manual"
+                  ? "bg-[#1b4e23] text-white border-[#1b4e23]"
+                  : "bg-white text-slate-600 border-[#C8CDD2]"
+              }`}
+            >
+              Plantilla Manual / IA Demo
+            </button>
+          </div>
+
+          <span className="text-[11px] font-semibold text-slate-600">
+            {matchingSequencingRows.length} unidad(es) hallada(s) en Cuadro para {materia} ({targetTrimestre})
+          </span>
+        </div>
+
+        {/* Feedback visual durante generación */}
         {isGenerating && (
           <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-3 text-xs text-amber-900 font-semibold animate-pulse">
             <Loader2 className="w-4 h-4 animate-spin text-[#d6a427]" />
@@ -182,15 +698,12 @@ export default function TeacherCurriculumHub() {
         {aiGenerated && !isGenerating && (
           <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between text-xs text-emerald-800">
             <div className="flex items-center gap-2 font-medium">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>
-                ¡Documento pedagógico generado con IA y guardado automáticamente! Todos los campos
-                son editables antes de imprimir.
-              </span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+              <span>{aiGenerated}</span>
             </div>
             <button
-              onClick={() => setAiGenerated(false)}
-              className="text-[11px] text-emerald-700 underline font-semibold cursor-pointer"
+              onClick={() => setAiGenerated(null)}
+              className="text-[11px] text-emerald-700 underline font-semibold cursor-pointer ml-3"
             >
               Ocultar
             </button>
@@ -206,12 +719,11 @@ export default function TeacherCurriculumHub() {
               onChange={(e) => setFilter("materia", e.target.value)}
               className="w-full bg-[#FAFAF0] border border-slate-300 rounded-lg p-2 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#266b31]"
             >
-              <option value="Historia de Bolivia">Historia de Bolivia</option>
-              <option value="Historia Universal">Historia Universal</option>
-              <option value="Inglés (Nivel B1-A)">Inglés (Nivel B1-A)</option>
-              <option value="Ciencias Sociales">Ciencias Sociales</option>
-              <option value="Lenguaje y Comunicación">Lenguaje y Comunicación</option>
-              <option value="Matemática">Matemática</option>
+              {SUBJECT_OPTIONS.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -222,33 +734,24 @@ export default function TeacherCurriculumHub() {
               onChange={(e) => setFilter("grado", e.target.value)}
               className="w-full bg-[#FAFAF0] border border-slate-300 rounded-lg p-2 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#266b31]"
             >
-              <option value="1ro de Secundaria">1ro de Secundaria</option>
-              <option value="2do de Secundaria">2do de Secundaria</option>
-              <option value="3ro de Secundaria">3ro de Secundaria</option>
-              <option value="4to de Secundaria">4to de Secundaria</option>
-              <option value="4to de Primaria">4to de Primaria</option>
+              {GRADE_OPTIONS.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
             </select>
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">Mes</label>
+            <label className="block font-bold text-slate-700 mb-1">
+              Mes ({targetTrimestre})
+            </label>
             <select
               value={mes}
               onChange={(e) => setFilter("mes", e.target.value)}
               className="w-full bg-[#FAFAF0] border border-slate-300 rounded-lg p-2 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#266b31]"
             >
-              {[
-                "Febrero",
-                "Marzo",
-                "Abril",
-                "Mayo",
-                "Junio",
-                "Julio",
-                "Agosto",
-                "Septiembre",
-                "Octubre",
-                "Noviembre",
-              ].map((m) => (
+              {MONTH_OPTIONS.map((m) => (
                 <option key={m} value={m}>
                   {m}
                 </option>
@@ -267,6 +770,83 @@ export default function TeacherCurriculumHub() {
             />
           </div>
         </div>
+
+        {/* BARRA DE PROGRESO Y CONTROL DE CLASES COMPLETADAS EN PLAN DE CLASE */}
+        {activeMode === "planes" && (
+          <div className="pt-3 border-t border-slate-100 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span className="font-heading font-extrabold text-[#1b4e23]">
+                  Avance Curricular — {materia} ({targetCourseTag})
+                </span>
+                <p className="text-[11px] text-slate-500">
+                  Marca cada clase impartida; Dirección visualiza este porcentaje en tiempo real.
+                </p>
+              </div>
+              <span className="font-heading font-black text-sm tabular-nums text-[#266b31] bg-[#dcfce7] px-3 py-1 rounded-full">
+                {completedCount} / {totalClassCount} clases ({progressPct}%)
+              </span>
+            </div>
+
+            <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#266b31] rounded-full transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+
+            {matchingClasses.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {matchingClasses.map((cls) => (
+                  <div
+                    key={cls.id}
+                    className={`p-3 rounded-2xl border flex items-center justify-between gap-3 text-xs ${
+                      cls.completed
+                        ? "bg-[#dcfce7]/40 border-[#9ac29d]"
+                        : "bg-[#FAFAF0] border-[#C8CDD2]/70"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-black bg-white border border-[#C8CDD2] px-2 py-0.5 rounded-full">
+                          Clase {cls.classNum} • {cls.trimester}
+                        </span>
+                        {cls.completed && cls.completedAt && (
+                          <span className="text-[10px] font-bold text-[#15803d]">
+                            Completada ({cls.completedAt})
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-bold text-slate-900 truncate mt-1">{cls.title}</p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleClassCompleted(cls.id)}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold flex-shrink-0 transition-all cursor-pointer ${
+                        cls.completed
+                          ? "bg-[#266b31] text-white"
+                          : "bg-white text-slate-700 border border-[#C8CDD2] hover:border-[#266b31]"
+                      }`}
+                    >
+                      {cls.completed ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Completada</span>
+                        </>
+                      ) : (
+                        <>
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>Marcar clase como Completada</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* DOCUMENTO PEDAGÓGICO FORMATEADO PARA IMPRESIÓN CARTA */}
@@ -383,16 +963,15 @@ export default function TeacherCurriculumHub() {
             {/* MATRIZ DE 4 COLUMNAS OFICIALES */}
             <div className="border border-slate-800 rounded overflow-hidden">
               <div className="grid grid-cols-12 bg-[#1b4e23] text-white font-bold text-[10px] uppercase text-center">
-                <div className="col-span-3 p-2 border-r border-white/20">CONTENIDOS (25%)</div>
+                <div className="col-span-3 p-2 border-r border-white/20">CONTENIDOS A DESARROLLAR</div>
                 <div className="col-span-4 p-2 border-r border-white/20">
-                  ORIENTACIONES METODOLÓGICAS (30%)
+                  ORIENTACIONES METODOLÓGICAS
                 </div>
-                <div className="col-span-2 p-2 border-r border-white/20">RECURSOS (20%)</div>
-                <div className="col-span-3 p-2">CRITERIOS DE EVALUACIÓN (25%)</div>
+                <div className="col-span-2 p-2 border-r border-white/20">RECURSOS</div>
+                <div className="col-span-3 p-2">CRITERIOS DE EVALUACIÓN</div>
               </div>
 
               <div className="grid grid-cols-12 text-slate-800 divide-x divide-slate-800 bg-white">
-                {/* 1. CONTENIDOS */}
                 <div className="col-span-3 p-2.5">
                   <textarea
                     rows={12}
@@ -405,7 +984,6 @@ export default function TeacherCurriculumHub() {
                   </p>
                 </div>
 
-                {/* 2. ORIENTACIONES METODOLÓGICAS */}
                 <div className="col-span-4 p-2.5 space-y-2 text-[11px]">
                   {(
                     [
@@ -432,7 +1010,6 @@ export default function TeacherCurriculumHub() {
                   ))}
                 </div>
 
-                {/* 3. RECURSOS */}
                 <div className="col-span-2 p-2.5 space-y-2 text-[11px]">
                   <div>
                     <span className="font-black text-slate-900 block text-[10px]">
@@ -464,7 +1041,6 @@ export default function TeacherCurriculumHub() {
                   </div>
                 </div>
 
-                {/* 4. CRITERIOS DE EVALUACIÓN */}
                 <div className="col-span-3 p-2.5 space-y-2 text-[11px]">
                   <div>
                     <span className="font-black text-emerald-800 block text-[10px]">

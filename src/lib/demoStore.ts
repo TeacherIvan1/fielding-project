@@ -2,6 +2,26 @@
 
 import { useState, useEffect, useCallback } from "react";
 
+export const INSTITUTIONAL_DRIVE_FOLDER_URL =
+  "https://drive.google.com/drive/folders/1wuvzn9IcnGRx1P3TL1ETzvdNjvZi_mWu?usp=sharing";
+
+export const FILIACION_COURSES = [
+  "1RA SECCIÓN",
+  "2DA SECCIÓN",
+  "1RO PRIMARIA",
+  "2DO PRIMARIA",
+  "3RO PRIMARIA",
+  "4TO PRIMARIA",
+  "5TO PRIMARIA",
+  "6TO PRIMARIA",
+  "1RO SECUNDARIA",
+  "2DO SECUNDARIA",
+  "3RO SECUNDARIA",
+  "4TO SECUNDARIA",
+  "5TO SECUNDARIA",
+  "6TO SECUNDARIA",
+] as const;
+
 export interface GradeDimension {
   ser: number | string;
   saber: number | string;
@@ -36,9 +56,15 @@ export interface Student {
 export interface TeacherAssignment {
   course: string;
   subject: string;
+  teacher: string;
   drive_url: string;
   last_sync: string;
   students_count: number;
+}
+
+export interface TaskSubmission {
+  submittedAt: string;
+  note?: string;
 }
 
 export interface TaskItem {
@@ -51,6 +77,7 @@ export interface TaskItem {
   dueDate: string;
   type: "TAREA" | "EXAMEN" | "EVENTO";
   createdAt: string;
+  submittedBy: Record<string, TaskSubmission>;
 }
 
 export interface AnnouncementItem {
@@ -60,14 +87,14 @@ export interface AnnouncementItem {
   date: string;
   priority: "ALTA" | "MEDIA" | "GENERAL";
   author: string;
-  targetRole: "TODOS" | "PADRES" | "DOCENTES";
+  targetRole: "TODOS" | "PADRES" | "ESTUDIANTES" | "DOCENTES";
   active: boolean;
 }
 
 export interface DirectMessage {
   id: string;
   threadId: string;
-  senderRole: "parent" | "teacher" | "student" | "admin";
+  senderRole: "parent" | "teacher" | "student" | "admin" | "staff";
   senderName: string;
   recipientName: string;
   teacherName: string;
@@ -91,6 +118,51 @@ export interface MeetInterview {
   meetCode: string;
   meetLink: string;
   createdAt: string;
+}
+
+export interface SequencingRow {
+  id: string;
+  teacher: string;
+  asignatura: string;
+  grado: string;
+  trimestre: "1T" | "2T" | "3T";
+  mes: string;
+  unidadTematica: string;
+  contenidosDetallados: string;
+  horasEstimadas: number;
+  estado: "PLANIFICADO" | "EN PROGRESO" | "COMPLETADO";
+}
+
+export interface PlannedClassItem {
+  id: string;
+  teacher: string;
+  course: string;
+  subject: string;
+  classNum: number;
+  title: string;
+  trimester: "1T" | "2T" | "3T";
+  completed: boolean;
+  completedAt?: string;
+}
+
+export interface FiliacionRecord {
+  id: string;
+  cursoNivel: string;
+  numero: number;
+  codigoRude: string;
+  apellidoPaterno: string;
+  apellidoMaterno: string;
+  nombres: string;
+  fechaNacimiento: string;
+  edad: number;
+  sexo: "F" | "M";
+  numeroCarnet: string;
+  expedido: string;
+  direccionActual: string;
+  nombreTutor: string;
+  celularTutor: string;
+  correoElectronico: string;
+  observaciones: string;
 }
 
 export interface PdcTemplate {
@@ -147,6 +219,9 @@ export interface DemoStoreData {
   announcements: AnnouncementItem[];
   messages: DirectMessage[];
   interviews: MeetInterview[];
+  sequencingRows: SequencingRow[];
+  plannedClasses: PlannedClassItem[];
+  filiacionRecords: FiliacionRecord[];
   alertKeywords: string[];
   pdcTemplate: PdcTemplate;
   planTemplate: PlanClaseTemplate;
@@ -188,6 +263,430 @@ function generateMeetRoomCode(): string {
   const part2 = Array.from({ length: 3 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
   return `fld-${part1}-${part2}`;
 }
+
+export const DEFAULT_SEQUENCING_ROWS: SequencingRow[] = [
+  {
+    id: "SEQ-1",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    asignatura: "Historia de Bolivia",
+    grado: "1ro de Secundaria",
+    trimestre: "1T",
+    mes: "Febrero",
+    unidadTematica: "Unidad 1: Fuentes Históricas y Memoria Andina",
+    contenidosDetallados:
+      "1. La historia como ciencia y clasificación de fuentes primarias/secundarias.\n2. Tradición oral andina y memoria viva.\n3. Método estratigráfico y sitios arqueológicos en Bolivia.",
+    horasEstimadas: 12,
+    estado: "COMPLETADO",
+  },
+  {
+    id: "SEQ-2",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    asignatura: "Historia de Bolivia",
+    grado: "1ro de Secundaria",
+    trimestre: "2T",
+    mes: "Mayo",
+    unidadTematica: "Unidad 2: Culturas Prehispánicas y Tiwanaku",
+    contenidosDetallados:
+      "1. Culturas formativas: Wankarani y Chiripa.\n2. Civilización de Tiwanaku: arquitectura lítica y suka kollus.\n3. Señoríos aymaras y expansión incaica en el Qullasuyu.",
+    horasEstimadas: 16,
+    estado: "COMPLETADO",
+  },
+  {
+    id: "SEQ-3",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    asignatura: "Historia de Bolivia",
+    grado: "1ro de Secundaria",
+    trimestre: "3T",
+    mes: "Septiembre",
+    unidadTematica: "Unidad 3: La Guerra del Pacífico y Soberanía Marítima",
+    contenidosDetallados:
+      "1. Antecedentes económicos del salitre y el guano en el Litoral.\n2. Invasión a Antofagasta y defensa heroica de Calama (Eduardo Abaroa).\n3. Campañas marítimas y terrestres.\n4. El Tratado de 1904 y el enclaustramiento boliviano.",
+    horasEstimadas: 16,
+    estado: "EN PROGRESO",
+  },
+  {
+    id: "SEQ-4",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    asignatura: "Historia Universal",
+    grado: "1ro de Secundaria",
+    trimestre: "3T",
+    mes: "Septiembre",
+    unidadTematica: "Unidad 4: Edad Media, Feudalismo y Renacimiento Urbano",
+    contenidosDetallados:
+      "1. Transición de la Antigüedad al sistema feudal europeo.\n2. Pacto de vasallaje y sociedad estamental.\n3. La Iglesia medieval y las Cruzadas.\n4. Surgimiento de los burgos y arte románico/gótico.",
+    horasEstimadas: 14,
+    estado: "EN PROGRESO",
+  },
+  {
+    id: "SEQ-5",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    asignatura: "Historia de Bolivia",
+    grado: "2do de Secundaria",
+    trimestre: "3T",
+    mes: "Octubre",
+    unidadTematica: "Unidad 5: Revolución Federal y Siglo XX en Bolivia",
+    contenidosDetallados:
+      "1. La Guerra Federal de 1899 y el traslado de la sede de gobierno.\n2. La era del estaño y los barones mineros.\n3. Antecedentes de la Guerra del Chaco.",
+    horasEstimadas: 14,
+    estado: "PLANIFICADO",
+  },
+  {
+    id: "SEQ-6",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    asignatura: "Inglés (Nivel B1-A)",
+    grado: "1ro de Secundaria",
+    trimestre: "3T",
+    mes: "Septiembre",
+    unidadTematica: "Unit 6: Past Experiences & Travel Narratives",
+    contenidosDetallados:
+      "1. Past Simple vs. Past Continuous in storytelling.\n2. Present Perfect for life experiences (ever, never, already, yet).\n3. Travel vocabulary & oral presentation workshop.",
+    horasEstimadas: 12,
+    estado: "EN PROGRESO",
+  },
+];
+
+const INITIAL_PLANNED_CLASSES: PlannedClassItem[] = [
+  {
+    id: "CLS-1",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    course: "1RO-SEC",
+    subject: "HISTORIA DE BOLIVIA",
+    classNum: 1,
+    title: "Fuentes Históricas y Tradición Oral Andina",
+    trimester: "1T",
+    completed: true,
+    completedAt: "2026-02-18",
+  },
+  {
+    id: "CLS-2",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    course: "1RO-SEC",
+    subject: "HISTORIA DE BOLIVIA",
+    classNum: 2,
+    title: "Civilización de Tiwanaku y Manejo de Pisos Ecológicos",
+    trimester: "2T",
+    completed: true,
+    completedAt: "2026-05-14",
+  },
+  {
+    id: "CLS-3",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    course: "1RO-SEC",
+    subject: "HISTORIA DE BOLIVIA",
+    classNum: 3,
+    title: "Guerra del Pacífico: Invasión a Antofagasta y Calama",
+    trimester: "3T",
+    completed: true,
+    completedAt: "2026-09-10",
+  },
+  {
+    id: "CLS-4",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    course: "1RO-SEC",
+    subject: "HISTORIA DE BOLIVIA",
+    classNum: 4,
+    title: "Análisis Jurídico del Tratado de 1904 y Soberanía Marítima",
+    trimester: "3T",
+    completed: false,
+  },
+  {
+    id: "CLS-5",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    course: "1RO-SEC",
+    subject: "HISTORIA UNIVERSAL",
+    classNum: 1,
+    title: "Caída del Imperio Romano e Inicio del Feudalismo",
+    trimester: "2T",
+    completed: true,
+    completedAt: "2026-06-12",
+  },
+  {
+    id: "CLS-6",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    course: "1RO-SEC",
+    subject: "HISTORIA UNIVERSAL",
+    classNum: 2,
+    title: "Las Cruzadas y el Renacimiento Urbano Medieval",
+    trimester: "3T",
+    completed: true,
+    completedAt: "2026-09-15",
+  },
+  {
+    id: "CLS-7",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    course: "1RO-SEC",
+    subject: "HISTORIA UNIVERSAL",
+    classNum: 3,
+    title: "Revolución Industrial y Nuevas Ideologías del Siglo XIX",
+    trimester: "3T",
+    completed: false,
+  },
+  {
+    id: "CLS-8",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    course: "1RO-SEC",
+    subject: "INGLÉS B1-A",
+    classNum: 1,
+    title: "Past Continuous & Narrative Connectors",
+    trimester: "2T",
+    completed: true,
+    completedAt: "2026-08-20",
+  },
+  {
+    id: "CLS-9",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    course: "1RO-SEC",
+    subject: "INGLÉS B1-A",
+    classNum: 2,
+    title: "Present Perfect: Travel Diary Oral Practice",
+    trimester: "3T",
+    completed: true,
+    completedAt: "2026-09-22",
+  },
+  {
+    id: "CLS-10",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    course: "1RO-SEC",
+    subject: "INGLÉS B1-A",
+    classNum: 3,
+    title: "Listening Comprehension & Cambridge B1 Mock Exam",
+    trimester: "3T",
+    completed: false,
+  },
+  {
+    id: "CLS-11",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    course: "2DO-SEC",
+    subject: "HISTORIA DE BOLIVIA",
+    classNum: 1,
+    title: "La Guerra Federal de 1899 y Sucre Capital",
+    trimester: "2T",
+    completed: true,
+    completedAt: "2026-07-08",
+  },
+  {
+    id: "CLS-12",
+    teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+    course: "2DO-SEC",
+    subject: "HISTORIA DE BOLIVIA",
+    classNum: 2,
+    title: "Economía del Estaño y Movimientos Obreros",
+    trimester: "3T",
+    completed: false,
+  },
+  {
+    id: "CLS-13",
+    teacher: "Prof. Senit Ariane Salinas",
+    course: "1RO-SEC",
+    subject: "MATEMATICA",
+    classNum: 1,
+    title: "Números Enteros y Operaciones Combinadas",
+    trimester: "1T",
+    completed: true,
+    completedAt: "2026-03-10",
+  },
+  {
+    id: "CLS-14",
+    teacher: "Prof. Senit Ariane Salinas",
+    course: "1RO-SEC",
+    subject: "MATEMATICA",
+    classNum: 2,
+    title: "Álgebra Elemental y Ecuaciones de Primer Grado",
+    trimester: "2T",
+    completed: true,
+    completedAt: "2026-06-24",
+  },
+  {
+    id: "CLS-15",
+    teacher: "Prof. Senit Ariane Salinas",
+    course: "1RO-SEC",
+    subject: "MATEMATICA",
+    classNum: 3,
+    title: "Geometría Plana, Perímetros y Áreas",
+    trimester: "3T",
+    completed: true,
+    completedAt: "2026-10-05",
+  },
+  {
+    id: "CLS-16",
+    teacher: "Prof. Senit Ariane Salinas",
+    course: "1RO-SEC",
+    subject: "MATEMATICA",
+    classNum: 4,
+    title: "Estadística Descriptiva y Gráficos de Frecuencia",
+    trimester: "3T",
+    completed: false,
+  },
+  {
+    id: "CLS-17",
+    teacher: "Prof. Maria Elena Morales",
+    course: "4TO-PRIM",
+    subject: "COMUNICACION Y LENGUAJES",
+    classNum: 1,
+    title: "Comprensión Lectora de Leyendas Chuquisaqueñas",
+    trimester: "1T",
+    completed: true,
+    completedAt: "2026-03-19",
+  },
+  {
+    id: "CLS-18",
+    teacher: "Prof. Maria Elena Morales",
+    course: "4TO-PRIM",
+    subject: "COMUNICACION Y LENGUAJES",
+    classNum: 2,
+    title: "Producción de Textos Narrativos y Ortografía",
+    trimester: "2T",
+    completed: true,
+    completedAt: "2026-07-02",
+  },
+  {
+    id: "CLS-19",
+    teacher: "Prof. Maria Elena Morales",
+    course: "4TO-PRIM",
+    subject: "COMUNICACION Y LENGUAJES",
+    classNum: 3,
+    title: "Expresión Oral y Dramatización Escolar",
+    trimester: "3T",
+    completed: true,
+    completedAt: "2026-10-14",
+  },
+];
+
+const INITIAL_FILIACION: FiliacionRecord[] = [
+  {
+    id: "FIL-1",
+    cursoNivel: "1RO SECUNDARIA",
+    numero: 1,
+    codigoRude: "80730012020261A",
+    apellidoPaterno: "ALIAGA",
+    apellidoMaterno: "RAMOS",
+    nombres: "YUSUF ADEL",
+    fechaNacimiento: "14/05/2014",
+    edad: 12,
+    sexo: "M",
+    numeroCarnet: "10348921",
+    expedido: "CH",
+    direccionActual: "Av. Hernando Siles N° 845, Zona Central - Sucre",
+    nombreTutor: "Ramos Mendoza Carolina",
+    celularTutor: "72894510",
+    correoElectronico: "familia.aliaga@fielding.edu.bo",
+    observaciones: "Estudiante destacado en Historia e Inglés B1-A.",
+  },
+  {
+    id: "FIL-2",
+    cursoNivel: "1RO SECUNDARIA",
+    numero: 2,
+    codigoRude: "80730012020262B",
+    apellidoPaterno: "ALBA",
+    apellidoMaterno: "CANSECO",
+    nombres: "LUCIANA",
+    fechaNacimiento: "22/08/2014",
+    edad: 12,
+    sexo: "F",
+    numeroCarnet: "10351204",
+    expedido: "CH",
+    direccionActual: "Calle Loa N° 312, Zona San Roque - Sucre",
+    nombreTutor: "Alba Torres Roberto",
+    celularTutor: "71148209",
+    correoElectronico: "familia.alba@fielding.edu.bo",
+    observaciones: "Cuadro de Honor • Beca excelencia.",
+  },
+  {
+    id: "FIL-3",
+    cursoNivel: "1RO SECUNDARIA",
+    numero: 3,
+    codigoRude: "80730012020263C",
+    apellidoPaterno: "BENAVIDES",
+    apellidoMaterno: "CASTRO",
+    nombres: "MATEO",
+    fechaNacimiento: "03/11/2013",
+    edad: 13,
+    sexo: "M",
+    numeroCarnet: "10339817",
+    expedido: "CH",
+    direccionActual: "Calle Junín N° 540, Zona Parque Bolívar - Sucre",
+    nombreTutor: "Castro Velasco Patricia",
+    celularTutor: "75432198",
+    correoElectronico: "familia.benavides@fielding.edu.bo",
+    observaciones: "En plan de reforzamiento en Matemática.",
+  },
+  {
+    id: "FIL-4",
+    cursoNivel: "2DO SECUNDARIA",
+    numero: 1,
+    codigoRude: "80730012020264D",
+    apellidoPaterno: "CONDORI",
+    apellidoMaterno: "FLORES",
+    nombres: "CAMILA",
+    fechaNacimiento: "19/02/2013",
+    edad: 13,
+    sexo: "F",
+    numeroCarnet: "10294410",
+    expedido: "CH",
+    direccionActual: "Av. Jaime Mendoza N° 1220 - Sucre",
+    nombreTutor: "Condori Mamani Sergio",
+    celularTutor: "76123045",
+    correoElectronico: "familia.condori@fielding.edu.bo",
+    observaciones: "Representante estudiantil del curso.",
+  },
+  {
+    id: "FIL-5",
+    cursoNivel: "2DO SECUNDARIA",
+    numero: 2,
+    codigoRude: "80730012020265E",
+    apellidoPaterno: "GUTIERREZ",
+    apellidoMaterno: "MENDOZA",
+    nombres: "LUCAS",
+    fechaNacimiento: "11/07/2013",
+    edad: 13,
+    sexo: "M",
+    numeroCarnet: "10298732",
+    expedido: "CH",
+    direccionActual: "Calle Aniceto Arce N° 215 - Sucre",
+    nombreTutor: "Mendoza Quispe Claudia",
+    celularTutor: "73409811",
+    correoElectronico: "familia.gutierrez@fielding.edu.bo",
+    observaciones: "Ninguna.",
+  },
+  {
+    id: "FIL-6",
+    cursoNivel: "4TO PRIMARIA",
+    numero: 1,
+    codigoRude: "80730012020266F",
+    apellidoPaterno: "FLORES",
+    apellidoMaterno: "VARGAS",
+    nombres: "SOFIA",
+    fechaNacimiento: "28/03/2017",
+    edad: 9,
+    sexo: "F",
+    numeroCarnet: "11402190",
+    expedido: "CH",
+    direccionActual: "Urb. Garcilazo Calle 4 N° 18 - Sucre",
+    nombreTutor: "Vargas Paredes Mariana",
+    celularTutor: "72870123",
+    correoElectronico: "familia.flores@fielding.edu.bo",
+    observaciones: "Autorización médica actualizada.",
+  },
+  {
+    id: "FIL-7",
+    cursoNivel: "1RA SECCIÓN",
+    numero: 1,
+    codigoRude: "80730012026001K",
+    apellidoPaterno: "SALAZAR",
+    apellidoMaterno: "ORTIZ",
+    nombres: "VALENTINA",
+    fechaNacimiento: "09/06/2022",
+    edad: 4,
+    sexo: "F",
+    numeroCarnet: "13980412",
+    expedido: "CH",
+    direccionActual: "Av. Las Américas N° 410 - Sucre",
+    nombreTutor: "Ortiz Morales Andrea",
+    celularTutor: "78651204",
+    correoElectronico: "familia.salazar@fielding.edu.bo",
+    observaciones: "Alergia leve a frutos secos.",
+  },
+];
 
 const INITIAL_PDC: PdcTemplate = {
   nroPdc: "07/2026",
@@ -253,6 +752,9 @@ const INITIAL_STORE: DemoStoreData = {
   alertKeywords: [...DEFAULT_ALERT_KEYWORDS],
   pdcTemplate: INITIAL_PDC,
   planTemplate: INITIAL_PLAN,
+  sequencingRows: DEFAULT_SEQUENCING_ROWS,
+  plannedClasses: INITIAL_PLANNED_CLASSES,
+  filiacionRecords: INITIAL_FILIACION,
   students: [
     {
       id: "STU-1",
@@ -723,6 +1225,7 @@ const INITIAL_STORE: DemoStoreData = {
     {
       course: "1RO-SEC",
       subject: "HISTORIA UNIVERSAL",
+      teacher: "Lic. Ivan Ezequiel Mancilla Copa",
       drive_url: "https://docs.google.com/spreadsheets/d/1historia_univ_1sec_fielding/edit",
       last_sync: "Hoy 14:32 (hace 18 min)",
       students_count: 28,
@@ -730,6 +1233,7 @@ const INITIAL_STORE: DemoStoreData = {
     {
       course: "2DO-SEC",
       subject: "HISTORIA DE BOLIVIA",
+      teacher: "Lic. Ivan Ezequiel Mancilla Copa",
       drive_url: "https://docs.google.com/spreadsheets/d/1historia_bolivia_2sec_fielding/edit",
       last_sync: "Hoy 14:15 (hace 35 min)",
       students_count: 26,
@@ -737,6 +1241,7 @@ const INITIAL_STORE: DemoStoreData = {
     {
       course: "1RO-SEC",
       subject: "INGLÉS B1-A",
+      teacher: "Lic. Ivan Ezequiel Mancilla Copa",
       drive_url: "https://docs.google.com/spreadsheets/d/1ingles_b1a_fielding/edit",
       last_sync: "Hoy 11:20 (hace 3 h)",
       students_count: 24,
@@ -744,6 +1249,7 @@ const INITIAL_STORE: DemoStoreData = {
     {
       course: "1RO-SEC",
       subject: "HISTORIA DE BOLIVIA",
+      teacher: "Lic. Ivan Ezequiel Mancilla Copa",
       drive_url: "https://docs.google.com/spreadsheets/d/1historia_bolivia_1sec_fielding/edit",
       last_sync: "Ayer 18:40",
       students_count: 28,
@@ -755,12 +1261,45 @@ const INITIAL_STORE: DemoStoreData = {
       course: "1RO-SEC",
       subject: "HISTORIA DE BOLIVIA",
       teacher: "Lic. Ivan Ezequiel Mancilla Copa",
-      title: "Ensayo Histórico: Las Causas y Efectos de la Guerra del Pacífico",
+      title: "Ensayo Histórico: Causas y Efectos de la Guerra del Pacífico",
       description:
-        "Presentar un análisis de 3 páginas sobre el impacto territorial y económico en Bolivia. Se evaluará dimensión SABER (análisis crítico) y HACER (redacción y fuentes).",
-      dueDate: "2026-11-28",
+        "Análisis de 3 páginas sobre el impacto territorial y económico en Bolivia. Evalúa SABER y HACER.",
+      dueDate: "2026-12-08",
       type: "TAREA",
       createdAt: "2026-11-20",
+      submittedBy: {
+        "STU-2": { submittedAt: "2026-11-27", note: "Entregado en carpeta y digital" },
+      },
+    },
+    {
+      id: "TSK-105",
+      course: "1RO-SEC",
+      subject: "HISTORIA DE BOLIVIA",
+      teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+      title: "Mapa Cartográfico Comparativo del Litoral 1879",
+      description: "Elaboración de mapa temático con leyenda histórica en papel milimetrado.",
+      dueDate: "2026-11-24",
+      type: "TAREA",
+      createdAt: "2026-11-12",
+      submittedBy: {
+        "STU-1": { submittedAt: "2026-11-23", note: "Presentado en aula" },
+        "STU-2": { submittedAt: "2026-11-22", note: "Presentado en aula" },
+      },
+    },
+    {
+      id: "TSK-106",
+      course: "1RO-SEC",
+      subject: "HISTORIA DE BOLIVIA",
+      teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+      title: "Control de Lectura: Tratado de 1904",
+      description: "Cuestionario de 10 preguntas sobre fuentes primarias del archivo nacional.",
+      dueDate: "2026-11-26",
+      type: "EXAMEN",
+      createdAt: "2026-11-15",
+      submittedBy: {
+        "STU-1": { submittedAt: "2026-11-26", note: "Evaluado presencialmente" },
+        "STU-2": { submittedAt: "2026-11-26", note: "Evaluado presencialmente" },
+      },
     },
     {
       id: "TSK-102",
@@ -769,22 +1308,106 @@ const INITIAL_STORE: DemoStoreData = {
       teacher: "Lic. Ivan Ezequiel Mancilla Copa",
       title: "Evaluación Escrita: La Revolución Industrial y Nuevas Ideologías",
       description:
-        "Examen presencial de 45 puntos cubriendo fases I y II de la Revolución Industrial, surgimiento del proletariado y cambios socioeconómicos.",
-      dueDate: "2026-12-02",
+        "Examen presencial de 45 puntos cubriendo fases I y II de la Revolución Industrial.",
+      dueDate: "2026-12-06",
       type: "EXAMEN",
       createdAt: "2026-11-21",
+      submittedBy: {},
+    },
+    {
+      id: "TSK-107",
+      course: "1RO-SEC",
+      subject: "HISTORIA UNIVERSAL",
+      teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+      title: "Diagrama Piramidal de la Sociedad Feudal",
+      description: "Infografía sobre obligaciones del vasallaje y estamentos medievales.",
+      dueDate: "2026-11-21",
+      type: "TAREA",
+      createdAt: "2026-11-10",
+      submittedBy: {
+        "STU-1": { submittedAt: "2026-11-20", note: "Entregado con excelencia" },
+      },
     },
     {
       id: "TSK-103",
       course: "1RO-SEC",
-      subject: "INGLÉS B1-A",
+      subject: "LENGUA EXTRANJERA",
       teacher: "Lic. Ivan Ezequiel Mancilla Copa",
       title: "Oral Presentation: Past Experiences and Travel Diary",
       description:
-        "Presentación en parejas de 4 minutos utilizando Past Continuous y Present Perfect. Traer diapositivas o póster visual.",
-      dueDate: "2026-11-30",
+        "Presentación en parejas de 4 minutos utilizando Past Continuous y Present Perfect.",
+      dueDate: "2026-12-09",
       type: "TAREA",
       createdAt: "2026-11-22",
+      submittedBy: {},
+    },
+    {
+      id: "TSK-108",
+      course: "1RO-SEC",
+      subject: "LENGUA EXTRANJERA",
+      teacher: "Lic. Ivan Ezequiel Mancilla Copa",
+      title: "Workbook Unit 6: Reading & Grammar Practice",
+      description: "Páginas 42 a 45 del texto oficial Cambridge B1.",
+      dueDate: "2026-11-25",
+      type: "TAREA",
+      createdAt: "2026-11-14",
+      submittedBy: {
+        "STU-1": { submittedAt: "2026-11-25", note: "Revisado y sellado" },
+      },
+    },
+    {
+      id: "TSK-109",
+      course: "1RO-SEC",
+      subject: "MATEMATICA",
+      teacher: "Prof. Senit Ariane Salinas",
+      title: "Práctico N° 9: Ecuaciones de Primer Grado",
+      description: "Resolución de 20 problemas aplicados de álgebra elemental.",
+      dueDate: "2026-11-22",
+      type: "TAREA",
+      createdAt: "2026-11-11",
+      submittedBy: {
+        "STU-1": { submittedAt: "2026-11-21", note: "100% resuelto" },
+      },
+    },
+    {
+      id: "TSK-110",
+      course: "1RO-SEC",
+      subject: "MATEMATICA",
+      teacher: "Prof. Senit Ariane Salinas",
+      title: "Guía de Ejercicios: Áreas y Perímetros",
+      description: "Ejercicios de geometría plana con construcciones en escuadra.",
+      dueDate: "2026-11-29",
+      type: "TAREA",
+      createdAt: "2026-11-18",
+      submittedBy: {
+        "STU-1": { submittedAt: "2026-11-28", note: "Entregado puntualmente" },
+      },
+    },
+    {
+      id: "TSK-111",
+      course: "1RO-SEC",
+      subject: "BIOLOGIA",
+      teacher: "Prof. Rocio Jhessica Calvimontes",
+      title: "Informe de Laboratorio: Célula Vegetal y Animal",
+      description: "Dibujos de observación al microscopio y conclusiones.",
+      dueDate: "2026-12-07",
+      type: "TAREA",
+      createdAt: "2026-11-23",
+      submittedBy: {},
+    },
+    {
+      id: "TSK-112",
+      course: "1RO-SEC",
+      subject: "LITERATURA",
+      teacher: "Prof. Jorge Antonio Arrázola",
+      title: "Reseña Crítica: Cuentos Bolivianos Contemporáneos",
+      description: "Lectura y análisis de estructura narrativa en 2 planas.",
+      dueDate: "2026-11-27",
+      type: "TAREA",
+      createdAt: "2026-11-16",
+      submittedBy: {
+        "STU-1": { submittedAt: "2026-11-26", note: "Aprobado" },
+      },
     },
     {
       id: "TSK-104",
@@ -797,14 +1420,15 @@ const INITIAL_STORE: DemoStoreData = {
       dueDate: "2026-12-05",
       type: "EVENTO",
       createdAt: "2026-11-19",
+      submittedBy: {},
     },
   ],
   announcements: [
     {
       id: "ANN-1",
-      title: "Cierre Trimestral y Publicación Oficial de Boletines",
+      title: "Cierre Trimestral y Actualización de Calificaciones en Plataforma",
       content:
-        "Se informa a la comunidad de padres de familia que los boletines del tercer trimestre y promedios finales estarán disponibles para descarga e impresión formal a partir del 1 de diciembre.",
+        "Se informa a la comunidad educativa que las calificaciones del tercer trimestre y promedios anuales se encuentran disponibles para consulta en tiempo real desde la plataforma Fielding App.",
       date: "23 Nov 2026",
       priority: "ALTA",
       author: "Dirección General - Ing. José Mariano Pinaya",
@@ -813,24 +1437,35 @@ const INITIAL_STORE: DemoStoreData = {
     },
     {
       id: "ANN-2",
-      title: "Cronograma de Entrevistas Pedagógicas Virtuales (Google Meet)",
+      title: "Actualización de Datos de Filiación Estudiantil — Gestión 2027",
       content:
-        "Los docentes titulares han habilitado horarios de atención virtual para la revisión de cuadernos y seguimiento del aprovechamiento escolar.",
-      date: "22 Nov 2026",
+        "Secretaría Administrativa solicita a los padres de familia verificar sus números de celular y correos electrónicos actualizados para la gestión 2027.",
+      date: "28 Nov 2026",
       priority: "MEDIA",
-      author: "Lic. Ivan Ezequiel Mancilla Copa",
+      author: "Personal Administrativo • Secretaría Fielding",
       targetRole: "PADRES",
       active: true,
     },
     {
       id: "ANN-3",
-      title: "Capacitación Docente en Sistema SIGED y PDCs 2026",
+      title: "Capacitación Docente en Cuadro de Secuencialización y PDCs 2027",
       content:
         "Reunión técnica presencial para todo el cuerpo docente este viernes a las 16:00 en la sala audiovisual.",
       date: "20 Nov 2026",
       priority: "GENERAL",
       author: "Dirección Académica",
       targetRole: "DOCENTES",
+      active: true,
+    },
+    {
+      id: "ANN-4",
+      title: "Entrega Final de Carpetas y Prácticos de 3er Trimestre",
+      content:
+        "Estimados estudiantes, revisen su barra de cumplimiento por asignatura para regularizar entregas pendientes antes del cierre oficial.",
+      date: "29 Nov 2026",
+      priority: "ALTA",
+      author: "Personal Administrativo • Secretaría Fielding",
+      targetRole: "ESTUDIANTES",
       active: true,
     },
   ],
@@ -886,14 +1521,26 @@ const INITIAL_STORE: DemoStoreData = {
     },
     {
       id: "MSG-5",
-      threadId: "TH-ALIAGA-MANCILLA",
+      threadId: "TH-ALIAGA-STAFF",
       senderRole: "parent",
       senderName: "Familia Aliaga Ramos",
-      recipientName: "Lic. Ivan Ezequiel Mancilla Copa",
-      teacherName: "Lic. Ivan Ezequiel Mancilla Copa",
+      recipientName: "Personal Administrativo",
+      teacherName: "Personal Administrativo (Secretaría)",
       course: "1RO-SEC",
-      text: "Muchas gracias profesor. Solicitamos una breve reunión por Google Meet para coordinar el reforzamiento final.",
-      timestamp: "Hoy 10:45",
+      text: "Buenos días Secretaría, deseamos confirmar si el certificado de filiación de Yusuf ya está actualizado para la gestión 2027.",
+      timestamp: "Hoy 10:30",
+      hasAlert: false,
+    },
+    {
+      id: "MSG-6",
+      threadId: "TH-ALIAGA-STAFF",
+      senderRole: "staff",
+      senderName: "Personal Administrativo",
+      recipientName: "Familia Aliaga Ramos",
+      teacherName: "Personal Administrativo (Secretaría)",
+      course: "1RO-SEC",
+      text: "Buen día Familia Aliaga. Confirmado, el registro de filiación y RUDE de Yusuf se encuentran completos y verificados en Secretaría.",
+      timestamp: "Hoy 10:42",
       hasAlert: false,
     },
   ],
@@ -943,7 +1590,7 @@ const INITIAL_STORE: DemoStoreData = {
   ],
 };
 
-const STORAGE_KEY = "fielding_demo_store_v3";
+const STORAGE_KEY = "fielding_demo_store_v4";
 
 export function getStoredData(): DemoStoreData {
   if (typeof window === "undefined") return INITIAL_STORE;
@@ -960,6 +1607,9 @@ export function getStoredData(): DemoStoreData {
       alertKeywords: parsed.alertKeywords || INITIAL_STORE.alertKeywords,
       pdcTemplate: parsed.pdcTemplate || INITIAL_STORE.pdcTemplate,
       planTemplate: parsed.planTemplate || INITIAL_STORE.planTemplate,
+      sequencingRows: parsed.sequencingRows || INITIAL_STORE.sequencingRows,
+      plannedClasses: parsed.plannedClasses || INITIAL_STORE.plannedClasses,
+      filiacionRecords: parsed.filiacionRecords || INITIAL_STORE.filiacionRecords,
     };
   } catch (e) {
     console.error("Error reading fielding_demo_store:", e);
@@ -1004,12 +1654,19 @@ export function useDemoStore() {
   }, [reload]);
 
   const addMessage = useCallback(
-    (msg: Omit<DirectMessage, "id" | "timestamp" | "hasAlert" | "alertKeyword" | "teacherName"> & { teacherName?: string }) => {
+    (
+      msg: Omit<
+        DirectMessage,
+        "id" | "timestamp" | "hasAlert" | "alertKeyword" | "teacherName"
+      > & { teacherName?: string }
+    ) => {
       const current = getStoredData();
       const alertInfo = checkSensitiveAlert(msg.text, current.alertKeywords);
       const inferredTeacher =
         msg.teacherName ||
-        (msg.senderRole === "teacher" ? msg.senderName : msg.recipientName);
+        (msg.senderRole === "teacher" || msg.senderRole === "staff"
+          ? msg.senderName
+          : msg.recipientName);
       const newMsg: DirectMessage = {
         ...msg,
         teacherName: inferredTeacher,
@@ -1020,11 +1677,10 @@ export function useDemoStore() {
         hasAlert: alertInfo.hasAlert,
         alertKeyword: alertInfo.keyword,
       };
-      const updated: DemoStoreData = {
+      saveStoredData({
         ...current,
         messages: [...current.messages, newMsg],
-      };
-      saveStoredData(updated);
+      });
       return newMsg;
     },
     []
@@ -1061,12 +1717,13 @@ export function useDemoStore() {
     });
   }, []);
 
-  const addTask = useCallback((task: Omit<TaskItem, "id" | "createdAt">) => {
+  const addTask = useCallback((task: Omit<TaskItem, "id" | "createdAt" | "submittedBy">) => {
     const current = getStoredData();
     const newTask: TaskItem = {
       ...task,
       id: "TSK-" + Date.now(),
       createdAt: new Date().toISOString().split("T")[0],
+      submittedBy: {},
     };
     saveStoredData({
       ...current,
@@ -1074,6 +1731,27 @@ export function useDemoStore() {
     });
     return newTask;
   }, []);
+
+  const toggleTaskSubmission = useCallback(
+    (taskId: string, studentId: string, note = "Entrega registrada en Fielding App") => {
+      const current = getStoredData();
+      const today = new Date().toISOString().split("T")[0];
+      saveStoredData({
+        ...current,
+        tasks: current.tasks.map((t) => {
+          if (t.id !== taskId) return t;
+          const nextMap = { ...(t.submittedBy || {}) };
+          if (nextMap[studentId]) {
+            delete nextMap[studentId];
+          } else {
+            nextMap[studentId] = { submittedAt: today, note };
+          }
+          return { ...t, submittedBy: nextMap };
+        }),
+      });
+    },
+    []
+  );
 
   const addMeetInterview = useCallback(
     (meet: Omit<MeetInterview, "id" | "createdAt" | "status" | "meetLink" | "meetCode">) => {
@@ -1170,6 +1848,108 @@ export function useDemoStore() {
     });
   }, []);
 
+  const addSequencingRow = useCallback((row: Omit<SequencingRow, "id">) => {
+    const current = getStoredData();
+    const newRow: SequencingRow = {
+      ...row,
+      id: "SEQ-" + Date.now(),
+    };
+    saveStoredData({
+      ...current,
+      sequencingRows: [...current.sequencingRows, newRow],
+    });
+    return newRow;
+  }, []);
+
+  const updateSequencingRow = useCallback((id: string, patch: Partial<SequencingRow>) => {
+    const current = getStoredData();
+    saveStoredData({
+      ...current,
+      sequencingRows: current.sequencingRows.map((r) => (r.id === id ? { ...r, ...patch } : r)),
+    });
+  }, []);
+
+  const deleteSequencingRow = useCallback((id: string) => {
+    const current = getStoredData();
+    saveStoredData({
+      ...current,
+      sequencingRows: current.sequencingRows.filter((r) => r.id !== id),
+    });
+  }, []);
+
+  const loadDefaultSequencingTemplate = useCallback(() => {
+    const current = getStoredData();
+    saveStoredData({
+      ...current,
+      sequencingRows: [...DEFAULT_SEQUENCING_ROWS],
+    });
+  }, []);
+
+  const toggleClassCompleted = useCallback((classId: string) => {
+    const current = getStoredData();
+    const today = new Date().toISOString().split("T")[0];
+    saveStoredData({
+      ...current,
+      plannedClasses: current.plannedClasses.map((c) => {
+        if (c.id !== classId) return c;
+        const nextCompleted = !c.completed;
+        return {
+          ...c,
+          completed: nextCompleted,
+          completedAt: nextCompleted ? today : undefined,
+        };
+      }),
+    });
+  }, []);
+
+  const addPlannedClass = useCallback(
+    (cls: Omit<PlannedClassItem, "id" | "completed" | "completedAt">) => {
+      const current = getStoredData();
+      const newCls: PlannedClassItem = {
+        ...cls,
+        id: "CLS-" + Date.now(),
+        completed: false,
+      };
+      saveStoredData({
+        ...current,
+        plannedClasses: [...current.plannedClasses, newCls],
+      });
+      return newCls;
+    },
+    []
+  );
+
+  const addFiliacionRecord = useCallback((rec: Omit<FiliacionRecord, "id">) => {
+    const current = getStoredData();
+    const newRec: FiliacionRecord = {
+      ...rec,
+      id: "FIL-" + Date.now(),
+    };
+    saveStoredData({
+      ...current,
+      filiacionRecords: [...current.filiacionRecords, newRec],
+    });
+    return newRec;
+  }, []);
+
+  const updateFiliacionRecord = useCallback((id: string, patch: Partial<FiliacionRecord>) => {
+    const current = getStoredData();
+    saveStoredData({
+      ...current,
+      filiacionRecords: current.filiacionRecords.map((r) =>
+        r.id === id ? { ...r, ...patch } : r
+      ),
+    });
+  }, []);
+
+  const deleteFiliacionRecord = useCallback((id: string) => {
+    const current = getStoredData();
+    saveStoredData({
+      ...current,
+      filiacionRecords: current.filiacionRecords.filter((r) => r.id !== id),
+    });
+  }, []);
+
   const resetToDefault = useCallback(() => {
     saveStoredData(INITIAL_STORE);
   }, []);
@@ -1183,6 +1963,9 @@ export function useDemoStore() {
     announcements: data.announcements,
     messages: data.messages,
     interviews: data.interviews,
+    sequencingRows: data.sequencingRows,
+    plannedClasses: data.plannedClasses,
+    filiacionRecords: data.filiacionRecords,
     alertKeywords: data.alertKeywords,
     pdcTemplate: data.pdcTemplate,
     planTemplate: data.planTemplate,
@@ -1191,6 +1974,7 @@ export function useDemoStore() {
     addAlertKeyword,
     removeAlertKeyword,
     addTask,
+    toggleTaskSubmission,
     addMeetInterview,
     updateMeetStatus,
     addAnnouncement,
@@ -1198,6 +1982,15 @@ export function useDemoStore() {
     syncDrive,
     updatePdcTemplate,
     updatePlanTemplate,
+    addSequencingRow,
+    updateSequencingRow,
+    deleteSequencingRow,
+    loadDefaultSequencingTemplate,
+    toggleClassCompleted,
+    addPlannedClass,
+    addFiliacionRecord,
+    updateFiliacionRecord,
+    deleteFiliacionRecord,
     resetToDefault,
   };
 }

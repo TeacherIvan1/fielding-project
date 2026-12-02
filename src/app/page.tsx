@@ -7,6 +7,7 @@ import {
   GraduationCap,
   BookOpen,
   ShieldCheck,
+  Building2,
   Lock,
   User,
   ArrowRight,
@@ -20,10 +21,10 @@ import {
 } from "lucide-react";
 import FieldingLogo from "@/components/FieldingLogo";
 
-type Role = "PARENT" | "STUDENT" | "TEACHER" | "ADMIN";
+type Role = "PARENT" | "STUDENT" | "TEACHER" | "STAFF" | "ADMIN";
 
 interface DemoAccount {
-  role: "admin" | "teacher" | "parent" | "student";
+  role: "admin" | "staff" | "teacher" | "parent" | "student";
   roleType: Role;
   label: string;
   sublabel: string;
@@ -39,7 +40,7 @@ const DEMO_ACCOUNTS: DemoAccount[] = [
     role: "admin",
     roleType: "ADMIN",
     label: "Dirección General",
-    sublabel: "Matriz SIGED, Honor y Auditoría de Chats",
+    sublabel: "Matriz SIGED, Boletines, Avance Docente y Auditoría",
     username: "admin_direccion",
     password: "Fielding2026!",
     name: "Ing. José Mariano Pinaya",
@@ -47,10 +48,21 @@ const DEMO_ACCOUNTS: DemoAccount[] = [
     icon: ShieldCheck,
   },
   {
+    role: "staff",
+    roleType: "STAFF",
+    label: "Personal Administrativo",
+    sublabel: "Filiación Estudiantil, Comunicados y Chat con Familias",
+    username: "admin_secretaria",
+    password: "Fielding2026!",
+    name: "Personal Administrativo",
+    badge: "ADMINISTRATIVO",
+    icon: Building2,
+  },
+  {
     role: "teacher",
     roleType: "TEACHER",
     label: "Docente Titular",
-    sublabel: "Drive Pedagógico, PDC IA y Google Meet",
+    sublabel: "Cuadro de Secuencialización, PDC, Drive y Meet",
     username: "prof_ivan.mancilla",
     password: "Fielding2026!",
     name: "Lic. Ivan Ezequiel Mancilla Copa",
@@ -61,7 +73,7 @@ const DEMO_ACCOUNTS: DemoAccount[] = [
     role: "parent",
     roleType: "PARENT",
     label: "Padre de Familia",
-    sublabel: "Resumen en Vivo, Boletín Carta y Meet",
+    sublabel: "Resumen en Vivo, Entregas, Chat y Meet",
     username: "fam_aliaga.ramos",
     password: "Fielding1001",
     name: "Familia Aliaga Ramos",
@@ -72,7 +84,7 @@ const DEMO_ACCOUNTS: DemoAccount[] = [
     role: "student",
     roleType: "STUDENT",
     label: "Estudiante",
-    sublabel: "Dimensiones 4D, Agenda y Materias",
+    sublabel: "Notas 4D, Entregas, Agenda y Chat Directo",
     username: "est_aliaga.ramos",
     password: "Fielding1001",
     name: "Aliaga Ramos Yusuf Adel",
@@ -91,7 +103,6 @@ export default function LoginPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Modal obligatorio de seguridad para primer ingreso
   const [showSecurityModal, setShowSecurityModal] = useState(false);
   const [pendingRole, setPendingRole] = useState<string>("parent");
   const [pendingUser, setPendingUser] = useState<string>("");
@@ -179,7 +190,7 @@ export default function LoginPage() {
     <div className="min-h-screen bg-[#FAFAF0] flex flex-col justify-between text-slate-800">
       {/* Encabezado Editorial Minimalista */}
       <header className="w-full border-b border-[#C8CDD2]/50 bg-white/80 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <FieldingLogo variant="emblem" size="md" framed frameShape="circle" />
             <div>
@@ -187,38 +198,38 @@ export default function LoginPage() {
                 FIELDING APP
               </span>
               <span className="text-[11px] font-medium text-slate-500">
-                Sucre, Bolivia • Gestión 2026
+                Sucre, Bolivia • Rumbo a Gestión 2027
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] font-semibold text-[#266b31] bg-[#9ac29d]/25 border border-[#9ac29d]/60 px-3 py-1 rounded-full">
+          <div className="hidden sm:flex items-center gap-2 text-[11px] font-semibold text-[#266b31] bg-[#9ac29d]/25 border border-[#9ac29d]/60 px-3 py-1 rounded-full">
             <span className="w-1.5 h-1.5 rounded-full bg-[#266b31]" />
-            <span>Sistema SIGED Sincronizado</span>
+            <span>5 Perfiles Activos</span>
           </div>
         </div>
       </header>
 
       <main className="flex-1 flex items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
-        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* COLUMNA IZQUIERDA: Selector Editorial de Perfiles Demo */}
+        <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* COLUMNA IZQUIERDA: Selector Editorial de 5 Perfiles Demo */}
           <section className="lg:col-span-5 order-2 lg:order-1 bg-white rounded-3xl p-6 sm:p-7 border border-[#C8CDD2]/70 shadow-sm flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-5">
+              <div className="flex items-center justify-between gap-2 mb-4">
                 <h2 className="font-heading text-lg font-extrabold text-[#1b4e23] tracking-tight">
                   Acceso Rápido Demo
                 </h2>
                 <span className="text-[10px] font-bold uppercase tracking-wider bg-[#d6a427]/20 text-[#1b4e23] px-2.5 py-1 rounded-full">
-                  4 Perfiles
+                  5 Perfiles
                 </span>
               </div>
 
-              <p className="text-xs text-slate-600 leading-relaxed mb-5">
+              <p className="text-xs text-slate-600 leading-relaxed mb-4">
                 Selecciona una ficha institucional para explorar la experiencia en tiempo real y
                 alternar entre roles sin reiniciar la sesión.
               </p>
 
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {DEMO_ACCOUNTS.map((account) => {
                   const Icon = account.icon;
                   const isCurrent = username === account.username;
@@ -228,34 +239,34 @@ export default function LoginPage() {
                       key={account.role}
                       type="button"
                       onClick={() => handleDirectDemoLogin(account)}
-                      className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3 group cursor-pointer ${
+                      className={`w-full text-left p-3 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3 group cursor-pointer ${
                         isCurrent
                           ? "bg-[#FAFAF0] border-[#266b31] ring-1 ring-[#266b31]/30 shadow-xs"
                           : "bg-white border-[#C8CDD2]/70 hover:border-[#266b31]/60 hover:bg-[#FAFAF0]/60"
                       }`}
                     >
-                      <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 transition-colors ${
+                          className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-colors ${
                             isCurrent
                               ? "bg-[#266b31] text-white"
                               : "bg-[#FAFAF0] text-[#266b31] border border-[#C8CDD2]/70 group-hover:bg-[#266b31] group-hover:text-white"
                           }`}
                         >
-                          <Icon className="w-5 h-5" />
+                          <Icon className="w-4 h-4" />
                         </div>
 
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-heading text-sm font-bold text-slate-900">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-heading text-xs sm:text-sm font-bold text-slate-900">
                               {account.label}
                             </span>
-                            <span className="text-[10px] font-bold bg-[#9ac29d]/30 text-[#1b4e23] px-2 py-0.5 rounded-full">
+                            <span className="text-[9px] font-bold bg-[#9ac29d]/30 text-[#1b4e23] px-2 py-0.5 rounded-full">
                               {account.badge}
                             </span>
                           </div>
                           <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                            {account.name}
+                            {account.name} • <span className="font-mono text-[10px]">{account.username}</span>
                           </p>
                           <p className="text-[10px] text-slate-400 truncate">{account.sublabel}</p>
                         </div>
@@ -271,7 +282,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
               <span>Datos locales sincronizados</span>
               <span className="font-semibold text-[#266b31]">Demo Autónoma</span>
             </div>
@@ -287,22 +298,23 @@ export default function LoginPage() {
                 Portal Académico Institucional
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 mt-1.5 max-w-md mx-auto">
-                Seguimiento curricular boliviano en tiempo real para familias, estudiantes, docentes
-                y dirección.
+                Seguimiento curricular boliviano en tiempo real para familias, estudiantes, docentes,
+                administrativos y dirección.
               </p>
             </div>
 
-            {/* Selector Circular/Pill de Perfil */}
+            {/* Selector Circular/Pill de 5 Perfiles */}
             <div className="mb-6">
               <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2.5 text-center">
                 Perfil de Ingreso
               </p>
-              <div className="grid grid-cols-4 gap-1.5 p-1.5 bg-[#FAFAF0] rounded-full border border-[#C8CDD2]/70">
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 p-1.5 bg-[#FAFAF0] rounded-2xl sm:rounded-full border border-[#C8CDD2]/70">
                 {(
                   [
                     { id: "PARENT", label: "Padre", icon: Users },
                     { id: "STUDENT", label: "Estudiante", icon: GraduationCap },
                     { id: "TEACHER", label: "Docente", icon: BookOpen },
+                    { id: "STAFF", label: "Admin.", icon: Building2 },
                     { id: "ADMIN", label: "Dirección", icon: ShieldCheck },
                   ] as const
                 ).map((item) => {
@@ -313,7 +325,7 @@ export default function LoginPage() {
                       key={item.id}
                       type="button"
                       onClick={() => handleRoleTabChange(item.id)}
-                      className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                      className={`flex items-center justify-center gap-1 py-2 px-2 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
                         isActive
                           ? "bg-[#266b31] text-white shadow-sm"
                           : "text-slate-600 hover:text-slate-900 hover:bg-white"
@@ -488,8 +500,11 @@ export default function LoginPage() {
         </div>
       )}
 
-      <footer className="py-4 text-center text-xs text-slate-500 border-t border-[#C8CDD2]/50 bg-white/60">
-        <p>Unidad Educativa Fielding Bolivia © 2026 • Plataforma Académica SIGED • Sucre</p>
+      <footer className="py-4 px-4 text-center text-xs text-slate-500 border-t border-[#C8CDD2]/50 bg-white/70 space-y-1">
+        <p className="font-semibold text-[#1b4e23]">
+          Desarrollo: hasta el 15 de enero de 2027 • Implementación oficial: Gestión Académica 2027
+        </p>
+        <p>Unidad Educativa Fielding Bolivia • Plataforma Académica • Sucre</p>
       </footer>
     </div>
   );

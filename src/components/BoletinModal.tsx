@@ -125,26 +125,28 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4 overflow-hidden">
       <div
         id="boletin-print-container"
-        className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200 text-slate-900 my-8 transition-all"
+        className="relative w-full max-w-4xl mx-auto max-h-[92vh] flex flex-col bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200 text-slate-900 transition-all print:max-w-none print:max-h-none print:rounded-none print:border-none print:shadow-none"
       >
         {/* Barra superior de acciones (Oculta en impresión) */}
-        <div className="no-print bg-[#266b31] px-6 py-4 flex items-center justify-between text-white border-b border-[#1b4e23]">
-          <div className="flex items-center gap-3">
-            <Award className="w-6 h-6 text-[#d6a427]" />
-            <div>
-              <h2 className="text-lg font-bold">Boletín Oficial de Calificaciones</h2>
-              <p className="text-xs text-white/80">
-                Formato Carta • Conforme a normativa SIGED Bolivia
+        <div className="no-print flex-shrink-0 bg-[#266b31] px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 text-white border-b border-[#1b4e23]">
+          <div className="flex items-center gap-3 min-w-0">
+            <Award className="w-6 h-6 text-[#d6a427] flex-shrink-0" />
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold truncate">
+                Boletín Oficial de Calificaciones
+              </h2>
+              <p className="text-[11px] text-white/80 truncate">
+                Formato Carta • Normativa Oficial SIGED Bolivia (Uso Exclusivo Dirección)
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
             <button
               onClick={handlePrint}
-              className="flex items-center gap-2 bg-[#d6a427] hover:bg-[#b88c22] text-[#1b4e23] font-bold px-4 py-2 rounded-xl text-sm transition-all shadow-md active:scale-95 cursor-pointer"
+              className="flex items-center gap-2 bg-[#d6a427] hover:bg-[#b88c22] text-[#1b4e23] font-bold px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm transition-all shadow-md active:scale-95 cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               <span>Imprimir / Guardar PDF</span>
@@ -159,17 +161,17 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
           </div>
         </div>
 
-        {/* CONTENIDO DEL BOLETÍN IMPRIMIBLE */}
-        <div className="p-6 md:p-8 space-y-5">
+        {/* CONTENIDO DEL BOLETÍN RESPONSIVO EN PANTALLA / CARTA EN IMPRESIÓN */}
+        <div className="boletin-scroll-area flex-1 max-h-[85vh] overflow-y-auto overflow-x-auto p-4 sm:p-6 md:p-8 space-y-5 print:max-h-none print:overflow-visible print:p-0 print:space-y-3">
           {/* Encabezado Institucional */}
-          <div className="flex items-center justify-between border-b-2 border-[#266b31] pb-4">
-            <div className="flex items-center gap-4">
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 border-b-2 border-[#266b31] pb-4 print:pb-3">
+            <div className="flex items-center gap-3 sm:gap-4">
               <FieldingLogo variant="emblem" size="lg" framed frameShape="rounded" className="flex-shrink-0" />
               <div>
-                <h1 className="text-xl md:text-2xl font-black tracking-wide text-[#266b31] uppercase">
+                <h1 className="text-lg sm:text-xl md:text-2xl font-black tracking-wide text-[#266b31] uppercase">
                   UNIDAD EDUCATIVA FIELDING BOLIVIA
                 </h1>
-                <p className="text-xs font-semibold text-slate-600 tracking-wider">
+                <p className="text-[11px] sm:text-xs font-semibold text-slate-600 tracking-wider">
                   SISTEMA DE GESTIÓN EDUCATIVA Y CONTROL DE CALIFICACIONES (SIGED)
                 </p>
                 <p className="text-[11px] text-slate-500 font-medium">
@@ -178,7 +180,7 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
               </div>
             </div>
 
-            <div className="text-right border-l-2 border-slate-200 pl-4">
+            <div className="text-left sm:text-right sm:border-l-2 sm:border-slate-200 sm:pl-4 flex-shrink-0">
               <span className="inline-block bg-[#d6a427]/20 text-[#1b4e23] font-black text-xs px-2.5 py-1 rounded-md mb-1">
                 GESTIÓN 2026
               </span>
@@ -190,7 +192,7 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
           </div>
 
           {/* Ficha Informativa del Estudiante */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#FAFAF0] p-3.5 rounded-xl border border-slate-200 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 bg-[#FAFAF0] p-3.5 rounded-xl border border-slate-200 text-xs">
             <div>
               <span className="block text-[10px] font-bold text-slate-500 uppercase">
                 Estudiante
@@ -225,17 +227,17 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
           </div>
 
           {/* TABLA JERÁRQUICA: CAMPO -> ÁREA -> MATERIA */}
-          <div className="border border-slate-300 rounded-lg overflow-hidden">
-            <table className="w-full text-xs text-left border-collapse">
+          <div className="border border-slate-300 rounded-lg overflow-x-auto print:overflow-visible">
+            <table className="w-full min-w-[620px] print:min-w-0 text-xs text-left border-collapse">
               <thead>
                 <tr className="bg-[#1b4e23] text-white font-bold text-[11px] uppercase tracking-wider text-center">
                   <th className="py-2 px-3 text-left w-[36%]">Campos / Áreas y Asignaturas</th>
-                  <th className="py-2 px-1 border-l border-white/20 w-[9%]">Docente</th>
-                  <th className="py-2 px-1 border-l border-white/20 w-[11%]">1T</th>
-                  <th className="py-2 px-1 border-l border-white/20 w-[11%]">2T</th>
-                  <th className="py-2 px-1 border-l border-white/20 w-[11%]">3T</th>
+                  <th className="py-2 px-1 border-l border-white/20 w-[11%]">Docente</th>
+                  <th className="py-2 px-1 border-l border-white/20 w-[10%]">1T</th>
+                  <th className="py-2 px-1 border-l border-white/20 w-[10%]">2T</th>
+                  <th className="py-2 px-1 border-l border-white/20 w-[10%]">3T</th>
                   <th className="py-2 px-1 border-l border-white/20 w-[11%]">Promedio</th>
-                  <th className="py-2 px-2 border-l border-white/20 w-[11%]">Estado</th>
+                  <th className="py-2 px-2 border-l border-white/20 w-[12%]">Estado</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -292,7 +294,7 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
                                   <td className="py-1.5 px-1 text-[9px] text-slate-500 text-center truncate max-w-[90px]">
                                     {mat.profesor.split(" ")[0]} {mat.profesor.split(" ")[1] || ""}
                                   </td>
-                                  <td className="py-1.5 px-1 text-center font-bold">
+                                  <td className="py-1.5 px-1 text-center font-bold tabular-nums">
                                     <span
                                       className={`inline-block px-1.5 py-0.5 rounded text-[10px] ${getGradeColorClass(
                                         t1Val
@@ -301,7 +303,7 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
                                       {t1Val}
                                     </span>
                                   </td>
-                                  <td className="py-1.5 px-1 text-center font-bold">
+                                  <td className="py-1.5 px-1 text-center font-bold tabular-nums">
                                     <span
                                       className={`inline-block px-1.5 py-0.5 rounded text-[10px] ${getGradeColorClass(
                                         t2Val
@@ -310,7 +312,7 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
                                       {t2Val}
                                     </span>
                                   </td>
-                                  <td className="py-1.5 px-1 text-center font-bold">
+                                  <td className="py-1.5 px-1 text-center font-bold tabular-nums">
                                     <span
                                       className={`inline-block px-1.5 py-0.5 rounded text-[10px] ${getGradeColorClass(
                                         t3Val
@@ -319,7 +321,7 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
                                       {t3Val}
                                     </span>
                                   </td>
-                                  <td className="py-1.5 px-1 text-center font-black">
+                                  <td className="py-1.5 px-1 text-center font-black tabular-nums">
                                     <span
                                       className={`inline-block px-2 py-0.5 rounded text-[11px] ${getGradeColorClass(
                                         finVal
@@ -346,7 +348,7 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
                                 <td colSpan={5} className="py-1 px-6 text-right uppercase tracking-wider">
                                   Promedio Área ({areaName}):
                                 </td>
-                                <td className="py-1 px-1 text-center font-bold">
+                                <td className="py-1 px-1 text-center font-bold tabular-nums">
                                   <span
                                     className={`inline-block px-2 py-0.5 rounded text-[10px] ${getGradeColorClass(
                                       areaAverage
@@ -370,9 +372,9 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
             </table>
           </div>
 
-          {/* RESUMEN FINAL Y FIRMAS */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            <div className="bg-[#FAFAF0] p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
+          {/* RESUMEN FINAL Y ESCALA MINISTERIAL */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <div className="bg-[#FAFAF0] p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
               <div>
                 <span className="text-xs font-bold text-slate-600 uppercase">
                   PROMEDIO ANUAL GENERAL
@@ -384,15 +386,15 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
                   Total materias computadas: {overallStats.totalSubjects}
                 </span>
               </div>
-              <div className="text-right">
+              <div className="text-right flex-shrink-0">
                 <span
-                  className={`text-2xl font-black px-3 py-1 rounded-lg ${getGradeColorClass(
+                  className={`text-2xl font-black px-3 py-1 rounded-lg tabular-nums ${getGradeColorClass(
                     overallStats.average
                   )}`}
                 >
                   {overallStats.average}
                 </span>
-                <div className="mt-1 flex items-center justify-end gap-1 text-[11px] font-bold">
+                <div className="mt-1.5 flex items-center justify-end gap-1 text-[11px] font-bold">
                   {overallStats.approved ? (
                     <span className="text-emerald-700 flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5" /> ESTUDIANTE PROMOVIDO
@@ -406,18 +408,18 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
               </div>
             </div>
 
-            <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-[10px] flex flex-col justify-center space-y-1">
+            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-[10px] flex flex-col justify-center space-y-1.5">
               <span className="font-bold text-slate-700 uppercase">
                 Escala de Valoración Ministerial:
               </span>
-              <div className="grid grid-cols-3 gap-1 text-center font-semibold">
-                <div className="bg-red-50 text-red-700 border border-red-200 rounded p-1">
+              <div className="grid grid-cols-3 gap-1.5 text-center font-semibold">
+                <div className="bg-red-50 text-red-700 border border-red-200 rounded p-1.5">
                   1 - 50: Insuficiente
                 </div>
-                <div className="bg-amber-50 text-amber-800 border border-amber-200 rounded p-1">
+                <div className="bg-amber-50 text-amber-800 border border-amber-200 rounded p-1.5">
                   51 - 65: Regular
                 </div>
-                <div className="bg-emerald-50 text-emerald-800 border border-emerald-200 rounded p-1">
+                <div className="bg-emerald-50 text-emerald-800 border border-emerald-200 rounded p-1.5">
                   90 - 100: Excelente
                 </div>
               </div>
@@ -425,17 +427,17 @@ export default function BoletinModal({ student, onClose }: BoletinModalProps) {
           </div>
 
           {/* Bloques de Firmas Formales para Impresión */}
-          <div className="pt-10 grid grid-cols-3 gap-6 text-center text-xs">
-            <div className="border-t border-slate-400 pt-1">
+          <div className="pt-8 pb-2 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center text-xs print:grid-cols-3">
+            <div className="border-t border-slate-400 pt-1.5">
               <p className="font-bold text-slate-800">Lic. Ivan Ezequiel Mancilla Copa</p>
               <p className="text-[10px] text-slate-500">Profesor Asesor / Tutor</p>
             </div>
-            <div className="border-t border-slate-400 pt-1">
+            <div className="border-t border-slate-400 pt-1.5">
               <p className="font-bold text-slate-800">Ing. José Mariano Pinaya</p>
               <p className="text-[10px] text-slate-500">Director General Fielding</p>
             </div>
-            <div className="border-t border-slate-400 pt-1 flex flex-col items-center justify-center">
-              <div className="w-12 h-12 rounded-full border border-dashed border-slate-400 flex items-center justify-center text-[9px] text-slate-400 font-bold mb-1">
+            <div className="border-t border-slate-400 pt-1.5 flex flex-col items-center justify-center">
+              <div className="w-11 h-11 rounded-full border border-dashed border-slate-400 flex items-center justify-center text-[9px] text-slate-400 font-bold mb-1">
                 SELLO
               </div>
               <p className="text-[10px] text-slate-500">Secretaría Académica</p>
